@@ -7,7 +7,7 @@ import { HeroGallery, PropertyHeader, DetailTabs, BookingCard, ImageGalleryDialo
 
 export default function DetailPage() {
 	const { accommodationId } = useParams<{ accommodationId: string }>();
-	const { accommodation, loading, error, displayImages } = useAccommodationDetail(accommodationId);
+	const { accommodation, loading, error, groupedImages } = useAccommodationDetail(accommodationId);
 
 	const [openGallery, setOpenGallery] = useState(false);
 	const [isFavorite, setIsFavorite] = useState(false);
@@ -63,7 +63,7 @@ export default function DetailPage() {
 	return (
 		<Box sx={{ bgcolor: "#f5f5f5", minHeight: "100vh", pb: 8 }}>
 			<Container maxWidth="lg" sx={{ pt: 2 }}>
-				<HeroGallery images={displayImages} onOpenGallery={() => setOpenGallery(true)} />
+				<HeroGallery images={groupedImages} onOpenGallery={() => setOpenGallery(true)} />
 
 				<Grid container spacing={4} sx={{ mt: 3 }}>
 					{/* Cột trái – thông tin chính */}
@@ -81,7 +81,7 @@ export default function DetailPage() {
 			</Container>
 
 			{/* Gallery modal */}
-			<ImageGalleryDialog open={openGallery} onClose={() => setOpenGallery(false)} images={displayImages} propertyName={accommodation.name} />
+			<ImageGalleryDialog open={openGallery} onClose={() => setOpenGallery(false)} images={groupedImages} propertyName={accommodation.name} />
 		</Box>
 	);
 }

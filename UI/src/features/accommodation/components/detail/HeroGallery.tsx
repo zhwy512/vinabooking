@@ -1,8 +1,9 @@
 import { Box, Button } from "@mui/material";
-import type { AccommodationImage } from "../../types/accommodation.types";
+import type { GroupedImage } from "../../utils/imageUtils";
+import { getHeroImageUrl } from "../../utils/imageUtils";
 
 interface Props {
-	images: AccommodationImage[];
+	images: GroupedImage[];
 	onOpenGallery: () => void;
 }
 
@@ -24,12 +25,13 @@ export const HeroGallery = ({ images, onOpenGallery }: Props) => {
 		>
 			{images.slice(0, 5).map((img, idx) => (
 				<Box
-					key={img.id}
+					key={img.imageId}
 					onClick={onOpenGallery}
 					sx={{
 						cursor: "pointer",
 						bgcolor: "#e0e0e0",
 						position: "relative",
+						overflow: "hidden",
 						gridColumn: idx === 0 ? { xs: "1", md: "1 / 2" } : "auto",
 						gridRow: idx === 0 ? { xs: "1", md: "1 / 3" } : "auto",
 						display: idx > 0 ? { xs: "none", md: "block" } : "block",
@@ -49,7 +51,7 @@ export const HeroGallery = ({ images, onOpenGallery }: Props) => {
 						...(idx === 4 &&
 							images.length > 5 && {
 								"&::after": {
-									content: `"${`+${images.length - 5} photos`}"`,
+									content: `"+${images.length - 5} photos"`,
 									position: "absolute",
 									top: "50%",
 									left: "50%",
@@ -59,18 +61,23 @@ export const HeroGallery = ({ images, onOpenGallery }: Props) => {
 									fontWeight: "bold",
 									zIndex: 2,
 									textShadow: "0 2px 4px rgba(0,0,0,0.5)",
+									pointerEvents: "none",
+								},
+								"&::before": {
+									bgcolor: "rgba(0,0,0,0.4)",
 								},
 							}),
 					}}
 				>
 					<img
-						src={img.url || "https://via.placeholder.com/800x600"}
+						src={getHeroImageUrl(img)}
 						alt={`Photo ${idx + 1}`}
 						loading={idx === 0 ? "eager" : "lazy"}
 						style={{
 							width: "100%",
 							height: "100%",
 							objectFit: "cover",
+							objectPosition: "center",
 							display: "block",
 						}}
 					/>
@@ -88,6 +95,7 @@ export const HeroGallery = ({ images, onOpenGallery }: Props) => {
 					color: "black",
 					fontWeight: 600,
 					boxShadow: 2,
+					zIndex: 3,
 					"&:hover": { bgcolor: "#f5f5f5" },
 				}}
 			>

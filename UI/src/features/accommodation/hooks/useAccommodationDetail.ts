@@ -1,5 +1,7 @@
-import { useState, useEffect } from "react";
-import type { AccommodationDetail, AccommodationImage } from "../types/accommodation.types";
+import { useState, useEffect, useMemo } from "react";
+import type { AccommodationDetail } from "../types/accommodation.types";
+import { groupImagesByImageId } from "../utils/imageUtils";
+import type { GroupedImage } from "../utils/imageUtils";
 
 export const useAccommodationDetail = (accommodationId: string | undefined) => {
 	const [accommodation, setAccommodation] = useState<AccommodationDetail | null>(null);
@@ -30,31 +32,16 @@ export const useAccommodationDetail = (accommodationId: string | undefined) => {
 		fetchData();
 	}, [accommodationId]);
 
-	const getDisplayImages = (): AccommodationImage[] => {
+	// Group images by imageId - memoized để tránh re-compute không cần thiết
+	const groupedImages: GroupedImage[] = useMemo(() => {
 		if (!accommodation?.images) return [];
-
-		const groups: Record<string, AccommodationImage[]> = {};
-
-		for (const img of accommodation.images) {
-			if (!groups[img.imageId]) {
-				groups[img.imageId] = [];
-			}
-			groups[img.imageId].push(img);
-		}
-
-		return Object.values(groups)
-			.map((group) => {
-				return (
-					group.find((i) => i.variant === "OPTIMIZED") || group.find((i) => i.variant === "WEBP") || group.find((i) => i.variant === "ORIGINAL") || group[0] // fallback to first image if exists
-				);
-			})
-			.filter((img): img is AccommodationImage => !!img);
-	};
+		return groupImagesByImageId(accommodation.images);
+	}, [accommodation?.images]);
 
 	return {
 		accommodation,
 		loading,
 		error,
-		displayImages: getDisplayImages(),
+		groupedImages, // Trả về groupedImages thay vì displayImages
 	};
 };
